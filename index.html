@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Présentation Immersive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;600&display=swap');
+        
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --dark: #292F36;
+            --light: #F7FFF7;
+            --accent: #FFE66D;
+            --duration: 180s;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #292F36 0%, #1A1E23 100%);
+            color: var(--light);
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5%;
+            box-sizing: border-box;
+        }
+        
+        .scene.active {
+            opacity: 1;
+        }
+        
+        .progress-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            z-index: 100;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .device-mockup {
+            position: relative;
+            width: 300px;
+            height: 600px;
+            background: #000;
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transform-style: preserve-3d;
+        }
+        
+        .device-screen {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .particles-js {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(255, 107, 107, 0.5); }
+            to { box-shadow: 0 0 20px rgba(255, 107, 107, 0.8), 0 0 30px rgba(255, 107, 107, 0.6); }
+        }
+        
+        .rotate-3d {
+            transform-style: preserve-3d;
+            animation: rotate3d 20s infinite linear;
+        }
+        
+        @keyframes rotate3d {
+            0% { transform: rotateY(0deg) rotateX(5deg); }
+            25% { transform: rotateY(15deg) rotateX(5deg); }
+            50% { transform: rotateY(0deg) rotateX(-5deg); }
+            75% { transform: rotateY(-15deg) rotateX(5deg); }
+            100% { transform: rotateY(0deg) rotateX(5deg); }
+        }
+        
+        .text-gradient {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 1024px) {
+            .device-mockup {
+                width: 250px;
+                height: 500px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .device-mockup {
+                width: 200px;
+                height: 400px;
+            }
+            
+            h1 {
+                font-size: 2rem !important;
+            }
+            
+            h2 {
+                font-size: 1.5rem !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .device-mockup {
+                width: 150px;
+                height: 300px;
+                border-radius: 20px;
+            }
+            
+            .scene {
+                padding: 10% 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+    
+    <!-- Scenes -->
+    <div class="scene" id="intro">
+        <h1 class="text-6xl font-bold mb-8 text-center text-gradient">Révolutionnez votre expérience digitale</h1>
+        <p class="text-xl opacity-80 max-w-2xl text-center">Une fusion parfaite entre élégance et innovation technologique</p>
+        <div class="mt-16 floating">
+            <div class="glass p-6 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+    
+    <div class="scene" id="problem">
+        <h2 class="text-4xl font-bold mb-12 text-center">Le défi actuel</h2>
+        <div class="flex flex-wrap justify-center gap-8 max-w-4xl">
+            <div class="glass p-6 rounded-xl w-64 transform hover:scale-105 transition-all duration-300">
+                <div class="text-3xl mb-4 text-primary">01</div>
+                <h3 class="font-bold mb-2">Expérience fragmentée</h3>
+                <p class="text-sm opacity-80">Interfaces déconnectées et parcours utilisateur chaotique</p>
+            </div>
+            <div class="glass p-6 rounded-xl w-64 transform hover:scale-105 transition-all duration-300">
+                <div class="text-3xl mb-4 text-primary">02</div>
+                <h3 class="font-bold mb-2">Design obsolète</h3>
+                <p class="text-sm opacity-80">Esthétique vieillissante et interactions rigides</p>
+            </div>
+            <div class="glass p-6 rounded-xl w-64 transform hover:scale-105 transition-all duration-300">
+                <div class="text-3xl mb-4 text-primary">03</div>
+                <h3 class="font-bold mb-2">Performance limitée</h3>
+                <p class="text-sm opacity-80">Temps de chargement excessifs et fluidité compromise</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="scene" id="solution">
+        <h2 class="text-4xl font-bold mb-4 text-center">Notre solution</h2>
+        <p class="text-xl mb-12 max-w-2xl text-center opacity-80">Une plateforme unifiée, élégante et performante</p>
+        
+        <div class="flex flex-col md:flex-row items-center justify-center gap-12">
+            <div class="device-mockup rotate-3d">
+                <div class="device-screen" style="background-image: url('https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80')"></div>
+            </div>
+            <div class="glass p-8 rounded-xl max-w-md">
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <div class="bg-primary rounded-full p-2 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">Design immersif</h3>
+                            <p class="text-sm opacity-80">Interface fluide avec animations subtiles</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <div class="bg-primary rounded-full p-2 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">Performance optimale</h3>
+                            <p class="text-sm opacity-80">Chargement instantané même sur mobile</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <div class="bg-primary rounded-full p-2 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">Expérience unifiée</h3>
+                            <p class="text-sm opacity-80">Parcours utilisateur cohérent sur tous devices</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="scene" id="features">
+        <h2 class="text-4xl font-bold mb-12 text-center">Fonctionnalités clés</h2>
+        
+        <div class="flex flex-wrap justify-center gap-8 max-w-6xl">
+            <div class="glass p-6 rounded-xl w-72 h-72 flex flex-col items-center justify-center transform hover:scale-105 transition-all duration-300 glow">
+                <div class="bg-primary bg-opacity-20 rounded-full p-4 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <h3 class="font-bold mb-2 text-center">Vitesse ultime</h3>
+                <p class="text-sm opacity-80 text-center">Chargement en moins de 0.5s grâce à notre technologie exclusive</p>
+            </div>
+            
+            <div class="glass p-6 rounded-xl w-72 h-72 flex flex-col items-center justify-center transform hover:scale-105 transition-all duration-300 glow">
+                <div class="bg-primary bg-opacity-20 rounded-full p-4 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                    </svg>
+                </div>
+                <h3 class="font-bold mb-2 text-center">Dashboard intelligent</h3>
+                <p class="text-sm opacity-80 text-center">Tableau de bord personnalisable avec IA intégrée</p>
+            </div>
+            
+            <div class="glass p-6 rounded-xl w-72 h-72 flex flex-col items-center justify-center transform hover:scale-105 transition-all duration-300 glow">
+                <div class="bg-primary bg-opacity-20 rounded-full p-4 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h3 class="font-bold mb-2 text-center">Sécurité renforcée</h3>
+                <p class="text-sm opacity-80 text-center">Chiffrement de bout en bout et authentification biométrique</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="scene" id="demo">
+        <h2 class="text-4xl font-bold mb-12 text-center">Découvrez l'expérience</h2>
+        
+        <div class="flex flex-wrap justify-center gap-8 max-w-6xl">
+            <div class="device-mockup floating" style="animation-delay: 0s;">
+                <div class="device-screen" style="background-image: url('https://images.unsplash.com/photo-1555774698-0f77e9fd5d61?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80')"></div>
+            </div>
+            <div class="device-mockup floating" style="animation-delay: 1s;">
+                <div class="device-screen" style="background-image: url('https://images.unsplash.com/photo-1555774698-0f77e9fd5d61?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80')"></div>
+            </div>
+            <div class="device-mockup floating" style="animation-delay: 2s;">
+                <div class="device-screen" style="background-image: url('https://images.unsplash.com/photo-1555774698-0f77e9fd5d61?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80')"></div>
+            </div>
+        </div>
+        
+        <div class="mt-12 glass p-4 rounded-full flex items-center">
+            <div class="bg-primary rounded-full p-3 mr-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <span>Voir la démo vidéo</span>
+        </div>
+    </div>
+    
+    <div class="scene" id="cta">
+        <h2 class="text-5xl font-bold mb-6 text-center text-gradient">Prêt à transformer votre expérience digitale?</h2>
+        <p class="text-xl mb-12 max-w-2xl text-center opacity-80">Rejoignez la révolution dès aujourd'hui</p>
+        
+        <button class="bg-primary hover:bg-opacity-90 text-white font-bold py-4 px-8 rounded-full text-lg transform hover:scale-105 transition-all duration-300 glow mb-12">
+            Demander une démo
+        </button>
+        
+        <div class="flex items-center justify-center gap-4">
+            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+            </div>
+            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-0 right-0 text-center opacity-60 text-sm">
+            © 2023 Digital Experience Revolution. Tous droits réservés.
+        </div>
+    </div>
+    
+    <script>
+        // Configuration
+        const config = {
+            totalDuration: 180, // 3 minutes in seconds
+            scenes: ['intro', 'problem', 'solution', 'features', 'demo', 'cta'],
+            sceneDurations: [25, 30, 35, 40, 35, 15], // Duration for each scene in seconds
+            autoPlay: true
+        };
+        
+        // Initialize
+        let currentScene = 0;
+        let progress = 0;
+        let startTime = null;
+        let animationFrameId = null;
+        
+        // DOM elements
+        const progressBar = document.getElementById('progress');
+        const scenes = config.scenes.map(id => document.getElementById(id));
+        
+        // Initialize particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 60, density: { enable: true, value_area: 800 } },
+                color: { value: "#FF6B6B" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: "#4ECDC4", opacity: 0.4, width: 1 },
+                move: { enable: true, speed: 2, direction: "none", random: true, straight: false, out_mode: "out" }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "grab" },
+                    onclick: { enable: true, mode: "push" }
+                }
+            }
+        });
+        
+        // Start the presentation
+        function startPresentation() {
+            startTime = Date.now();
+            scenes[0].classList.add('active');
+            animate();
+        }
+        
+        // Animation loop
+        function animate() {
+            const elapsed = (Date.now() - startTime) / 1000; // in seconds
+            progress = (elapsed / config.totalDuration) * 100;
+            
+            // Update progress bar
+            progressBar.style.width = `${progress}%`;
+            
+            // Check scene transitions
+            let accumulatedTime = 0;
+            let newScene = 0;
+            
+            for (let i = 0; i < config.sceneDurations.length; i++) {
+                accumulatedTime += config.sceneDurations[i];
+                if (elapsed < accumulatedTime) {
+                    newScene = i;
+                    break;
+                }
+            }
+            
+            if (newScene !== currentScene) {
+                scenes[currentScene].classList.remove('active');
+                scenes[newScene].classList.add('active');
+                currentScene = newScene;
+            }
+            
+            // Loop or end
+            if (progress < 100) {
+                animationFrameId = requestAnimationFrame(animate);
+            } else {
+                endPresentation();
+            }
+        }
+        
+        // End the presentation
+        function endPresentation() {
+            cancelAnimationFrame(animationFrameId);
+            // Optional: loop or show end screen
+        }
+        
+        // Start on load
+        window.addEventListener('load', () => {
+            // Preload images
+            const images = [
+                'https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80',
+                'https://images.unsplash.com/photo-1555774698-0f77e9fd5d61?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80'
+            ];
+            
+            images.forEach(src => {
+                const img = new Image();
+                img.src = src;
+            });
+            
+            if (config.autoPlay) {
+                startPresentation();
+            }
+        });
+        
+        // Touch controls
+        document.addEventListener('touchstart', handleTouchStart, false);        
+        document.addEventListener('touchmove', handleTouchMove, false);
+        
+        let xDown = null;
+        let yDown = null;
+        
+        function handleTouchStart(evt) {
+            xDown = evt.touches[0].clientX;
+            yDown = evt.touches[0].clientY;
+        }
+        
+        function handleTouchMove(evt) {
+            if (!xDown || !yDown) return;
+            
+            const xUp = evt.touches[0].clientX;
+            const yUp = evt.touches[0].clientY;
+            
+            const xDiff = xDown - xUp;
+            const yDiff = yDown - yUp;
+            
+            if (Math.abs(xDiff) > Math.abs(yDiff)) {
+                if (xDiff > 0) {
+                    // Left swipe - next scene
+                    navigateToScene(currentScene + 1);
+                } else {
+                    // Right swipe - previous scene
+                    navigateToScene(currentScene - 1);
+                }
+            }
+            
+            xDown = null;
+            yDown = null;
+        }
+        
+        function navigateToScene(newSceneIndex) {
+            if (newSceneIndex < 0) newSceneIndex = 0;
+            if (newSceneIndex >= scenes.length) newSceneIndex = scenes.length - 1;
+            
+            scenes[currentScene].classList.remove('active');
+            scenes[newSceneIndex].classList.add('active');
+            currentScene = newSceneIndex;
+            
+            // Update progress based on new scene
+            let accumulatedTime = 0;
+            for (let i = 0; i < newSceneIndex; i++) {
+                accumulatedTime += config.sceneDurations[i];
+            }
+            
+            const newElapsed = accumulatedTime;
+            progress = (newElapsed / config.totalDuration) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Reset animation
+            cancelAnimationFrame(animationFrameId);
+            startTime = Date.now() - (newElapsed * 1000);
+            animate();
+        }
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                navigateToScene(currentScene + 1);
+            } else if (e.key === 'ArrowLeft') {
+                navigateToScene(currentScene - 1);
+            } else if (e.key === ' ') {
+                if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                } else {
+                    animate();
+                }
+            }
+        });
+    </script>
+    
+    <!-- 
+        IMAGES USED:
+        1. https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80
+        2. https://images.unsplash.com/photo-1555774698-0f77e9fd5d61?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80
+        
+        HOW TO RECORD:
+        1. For best quality, use OBS Studio with these settings:
+           - Resolution: 1920x1080 (16:9)
+           - FPS: 30 or 60
+           - Bitrate: 6000 Kbps
+           - Encoder: x264 or NVENC
+        2. Alternatively, use Chrome's MediaRecorder API:
+           - Open Chrome DevTools (F12)
+           - Go to Console and run: 
+             navigator.mediaDevices.getDisplayMedia({video: true})
+             .then(stream => {
+               const recorder = new MediaRecorder(stream);
+               recorder.start();
+               setTimeout(() => recorder.stop(), 180000);
+               recorder.ondataavailable = e => {
+                 const url = URL.createObjectURL(e.data);
+                 const a = document.createElement('a');
+                 a.href = url;
+                 a.download = 'presentation.webm';
+                 a.click();
+               };
+             });
+    -->
+</body>
+</html>
